@@ -19,20 +19,20 @@
         <div class="row g-3">
             <div class="col-sm-6">
                 <label asp-for="Approve.Price" class="form-label">Valor do bolo (R$)</label>
-                <input asp-for="Approve.Price" class="form-control" inputmode="decimal" autocomplete="off" placeholder="150,00" required />
+                <input asp-for="Approve.Price" class="form-control" inputmode="numeric" autocomplete="off" placeholder="150,00" data-mask="money" required />
             </div>
 
             @if (order.DeliveryType == DeliveryType.Delivery)
             {
                 <div class="col-sm-6">
                     <label asp-for="Approve.DeliveryFee" class="form-label">Taxa de entrega (R$)</label>
-                    <input asp-for="Approve.DeliveryFee" class="form-control" inputmode="decimal" autocomplete="off" placeholder="0,00" />
+                    <input asp-for="Approve.DeliveryFee" class="form-control" inputmode="numeric" autocomplete="off" placeholder="0,00" data-mask="money" />
                 </div>
             }
 
             <div class="col-sm-6">
                 <label asp-for="Approve.Deposit" class="form-label">Sinal por Pix (R$)</label>
-                <input asp-for="Approve.Deposit" class="form-control" inputmode="decimal" autocomplete="off" placeholder="0,00" />
+                <input asp-for="Approve.Deposit" class="form-control" inputmode="numeric" autocomplete="off" placeholder="0,00" data-mask="money" />
                 <div class="form-hint mt-1">Pode ser qualquer valor, até o total do pedido.</div>
             </div>
 
@@ -51,6 +51,8 @@
             <button type="submit" class="btn btn-cb">Aprovar pedido</button>
         </div>
     </form>
+    @* Máscara de dinheiro nos campos acima (o script procura os campos com data-mask quando carrega). *@
+    <script src="~/js/input-masks.js" asp-append-version="true"></script>
 
     <details class="form-card action-more">
         <summary>Recusar este pedido</summary>

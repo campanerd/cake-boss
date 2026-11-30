@@ -55,7 +55,7 @@
                         </div>
                         <div class="col-sm-6">
                             <label asp-for="Form.CustomerPhone" class="form-label">Telefone (WhatsApp)</label>
-                            <input asp-for="Form.CustomerPhone" class="form-control" type="tel" inputmode="tel" maxlength="20"
+                            <input asp-for="Form.CustomerPhone" class="form-control" type="tel" inputmode="tel" maxlength="20" data-mask="phone"
                                    autocomplete="tel" placeholder="(11) 91234-5678" required />
                         </div>
                         <div class="col-sm-6">
@@ -125,7 +125,7 @@
 
                         <div class="col-sm-6">
                             <label asp-for="Form.WeightKg" class="form-label">Tamanho (kg)</label>
-                            <input asp-for="Form.WeightKg" class="form-control" inputmode="decimal" maxlength="6"
+                            <input asp-for="Form.WeightKg" class="form-control" inputmode="decimal" maxlength="5" data-mask="kg"
                                    placeholder="Ex.: 2,5" required />
                         </div>
                         <div class="col-12">
@@ -227,6 +227,7 @@
 @section Scripts {
     @if (Model.Enabled)
     {
+        <script src="~/js/input-masks.js" asp-append-version="true"></script>
         <script src="~/js/order-schedule.js" asp-append-version="true"></script>
     }
 }
