@@ -1354,3 +1354,73 @@ button.calendar-day:hover,
     font-weight: 700;
     color: var(--cb-coral-strong);
 }
+
+/* Filtro por situação na lista do painel: pílulas com a bolinha e o contorno na cor da situação (variáveis --status-*). */
+.status-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    justify-content: center;
+    margin-bottom: 1.75rem;
+}
+
+.filter-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.4rem 0.9rem;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--cb-chocolate);
+    white-space: nowrap;
+    text-decoration: none;
+    background: var(--cb-card);
+    border: 2px solid var(--status-color, var(--cb-coral-strong));
+    border-radius: 999px;
+}
+
+.filter-chip[class*="status-"]::before {
+    content: "";
+    width: 0.6rem;
+    height: 0.6rem;
+    background: var(--status-color);
+    border-radius: 50%;
+}
+
+.filter-chip:hover,
+.filter-chip:focus-visible {
+    color: var(--cb-chocolate);
+    box-shadow: 0 4px 12px rgba(59, 28, 74, 0.15);
+}
+
+.filter-chip.is-active {
+    color: var(--status-text, #fff);
+    background: var(--status-color, var(--cb-coral-strong));
+}
+
+.filter-chip.is-active::before {
+    background: currentColor;
+}
+
+.filter-count {
+    padding: 0 0.45rem;
+    font-size: 0.78rem;
+    background: rgba(59, 28, 74, 0.08);
+    border-radius: 999px;
+}
+
+.filter-chip.is-active .filter-count {
+    background: rgba(255, 255, 255, 0.3);
+}
+
+/* No celular a fileira rola de lado, em vez de quebrar em várias linhas. */
+@media (max-width: 575.98px) {
+    .status-filter {
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+        margin-inline: -1rem;
+        padding: 0 1rem 0.35rem;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+}
