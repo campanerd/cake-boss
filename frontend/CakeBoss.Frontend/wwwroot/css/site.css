@@ -1223,9 +1223,19 @@ button.calendar-day:hover,
     box-shadow: var(--cb-shadow);
 }
 
+/* Contorno na cor da situação (as cores ficam junto do .status-pill, mais abaixo). */
+.order-card[class*="status-"] {
+    border: 2px solid var(--status-color);
+}
+
+/* Pendente é o que espera resposta da dona: fundo amarelo claro para saltar aos olhos. */
+.order-card.status-pending {
+    background: #fff8e1;
+}
+
 .order-card:hover,
 .order-card:focus-visible {
-    border-color: var(--cb-coral);
+    box-shadow: 0 12px 28px rgba(59, 28, 74, 0.18);
 }
 
 .order-card-main {
@@ -1253,34 +1263,47 @@ button.calendar-day:hover,
     white-space: nowrap;
 }
 
+/* Cor de cada situação do pedido, usada no selo e no contorno do cartão da lista.
+   --status-text é a cor da letra dentro do selo (escura só no amarelo, onde o branco não dá para ler). */
+.status-pending {
+    --status-color: #e6b422;
+    --status-text: #3d2c00;
+}
+
+.status-approved {
+    --status-color: #b0457f;
+}
+
+.status-expired {
+    --status-color: #c2571a;
+}
+
+.status-confirmed {
+    --status-color: #2f6fb0;
+}
+
+.status-completed {
+    --status-color: #4c7a4f;
+}
+
+.status-rejected {
+    --status-color: #c0392b;
+}
+
+.status-cancelled {
+    --status-color: #7a6f80;
+}
+
 .status-pill {
     flex: 0 0 auto;
     display: inline-block;
     padding: 0.25rem 0.8rem;
     font-size: 0.8rem;
     font-weight: 800;
-    color: #fff;
-    background: var(--cb-chocolate-soft);
+    color: var(--status-text, #fff);
+    background: var(--status-color, var(--cb-chocolate-soft));
     border-radius: 999px;
     white-space: nowrap;
-}
-
-.status-pill.status-pending {
-    background: var(--cb-coral-strong);
-}
-
-.status-pill.status-approved {
-    background: #b0457f;
-}
-
-.status-pill.status-confirmed,
-.status-pill.status-completed {
-    background: #4c7a4f;
-}
-
-.status-pill.status-rejected,
-.status-pill.status-cancelled {
-    background: var(--cb-chocolate-soft);
 }
 
 /* Ações da dona no detalhe do pedido: aprovar, recusar, sinal, concluir, cancelar. */
@@ -1330,4 +1353,74 @@ button.calendar-day:hover,
     font-size: 0.85rem;
     font-weight: 700;
     color: var(--cb-coral-strong);
+}
+
+/* Filtro por situação na lista do painel: pílulas com a bolinha e o contorno na cor da situação (variáveis --status-*). */
+.status-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    justify-content: center;
+    margin-bottom: 1.75rem;
+}
+
+.filter-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.4rem 0.9rem;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--cb-chocolate);
+    white-space: nowrap;
+    text-decoration: none;
+    background: var(--cb-card);
+    border: 2px solid var(--status-color, var(--cb-coral-strong));
+    border-radius: 999px;
+}
+
+.filter-chip[class*="status-"]::before {
+    content: "";
+    width: 0.6rem;
+    height: 0.6rem;
+    background: var(--status-color);
+    border-radius: 50%;
+}
+
+.filter-chip:hover,
+.filter-chip:focus-visible {
+    color: var(--cb-chocolate);
+    box-shadow: 0 4px 12px rgba(59, 28, 74, 0.15);
+}
+
+.filter-chip.is-active {
+    color: var(--status-text, #fff);
+    background: var(--status-color, var(--cb-coral-strong));
+}
+
+.filter-chip.is-active::before {
+    background: currentColor;
+}
+
+.filter-count {
+    padding: 0 0.45rem;
+    font-size: 0.78rem;
+    background: rgba(59, 28, 74, 0.08);
+    border-radius: 999px;
+}
+
+.filter-chip.is-active .filter-count {
+    background: rgba(255, 255, 255, 0.3);
+}
+
+/* No celular a fileira rola de lado, em vez de quebrar em várias linhas. */
+@media (max-width: 575.98px) {
+    .status-filter {
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+        margin-inline: -1rem;
+        padding: 0 1rem 0.35rem;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
 }

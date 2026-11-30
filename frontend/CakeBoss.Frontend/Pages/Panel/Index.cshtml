@@ -5,31 +5,64 @@
 @{
     ViewData["Title"] = "Pedidos";
     var groups = Model.Groups;
+    var showingAll = Model.ActiveFilter is null;
 }
 
 <section class="section">
     <div class="container">
         <header class="page-head">
             <h1>Pedidos</h1>
-            @if (groups.Pending.Count > 0)
+            @if (Model.PendingCount > 0)
             {
-                <p>@(groups.Pending.Count == 1 ? "1 pedido esperando resposta" : $"{groups.Pending.Count} pedidos esperando resposta").</p>
+                <p>@(Model.PendingCount == 1 ? "1 pedido esperando resposta" : $"{Model.PendingCount} pedidos esperando resposta").</p>
             }
         </header>
 
         <div class="order-form">
-            @if (groups.IsEmpty)
+            @* Filtro por situação: links comuns (funcionam sem JavaScript e o "voltar" do navegador desfaz). *@
+            @if (Model.Chips.Count > 0)
             {
-                <div class="form-card text-center">
-                    <p class="mb-0">Nenhum pedido ainda. Quando alguém pedir pelo site, ele aparece aqui.</p>
-                </div>
+                <nav class="status-filter" aria-label="Filtrar pedidos por situação">
+                    <a class="filter-chip @(showingAll ? "is-active" : "")" asp-page="/Panel/Index"
+                       aria-current="@(showingAll ? "page" : null)">
+                        Todos <span class="filter-count">@Model.TotalCount</span>
+                    </a>
+                    @foreach (var chip in Model.Chips)
+                    {
+                        var active = chip.Filter == Model.ActiveFilter;
+                        <a class="filter-chip status-@chip.Filter.Status.ToString().ToLowerInvariant() @(active ? "is-active" : "")"
+                           asp-page="/Panel/Index" asp-route-situacao="@chip.Filter.Slug" aria-current="@(active ? "page" : null)">
+                            @chip.Filter.Label <span class="filter-count">@chip.Count</span>
+                        </a>
+                    }
+                </nav>
             }
 
-            @await Html.PartialAsync("_OrderGroup", ("Pendentes", groups.Pending))
-            @await Html.PartialAsync("_OrderGroup", ("Aguardando o sinal", groups.WaitingDeposit))
-            @await Html.PartialAsync("_OrderGroup", ("Prazo do sinal vencido", groups.DepositExpired))
-            @await Html.PartialAsync("_OrderGroup", ("Confirmados", groups.Confirmed))
-            @await Html.PartialAsync("_OrderGroup", ("Encerrados", groups.Closed))
+            @if (showingAll)
+            {
+                @if (groups.IsEmpty)
+                {
+                    <div class="form-card text-center">
+                        <p class="mb-0">Nenhum pedido ainda. Quando alguém pedir pelo site, ele aparece aqui.</p>
+                    </div>
+                }
+
+                @await Html.PartialAsync("_OrderGroup", ("Pendentes", groups.Pending))
+                @await Html.PartialAsync("_OrderGroup", ("Aguardando o sinal", groups.WaitingDeposit))
+                @await Html.PartialAsync("_OrderGroup", ("Prazo do sinal vencido", groups.DepositExpired))
+                @await Html.PartialAsync("_OrderGroup", ("Confirmados", groups.Confirmed))
+                @await Html.PartialAsync("_OrderGroup", ("Encerrados", groups.Closed))
+            }
+            else if (Model.Filtered.Count == 0)
+            {
+                <div class="form-card text-center">
+                    <p class="mb-0">Nenhum pedido nesta situação. <a asp-page="/Panel/Index">Ver todos</a></p>
+                </div>
+            }
+            else
+            {
+                @await Html.PartialAsync("_OrderGroup", (Model.ActiveFilter!.Label, Model.Filtered))
+            }
         </div>
     </div>
 </section>
