@@ -93,4 +93,58 @@ public class IndexModelTests
         Assert.False(IndexModel.GroupByStage([Item("X", OrderStatus.Pending)], Today).IsEmpty);
         Assert.False(IndexModel.GroupByStage([Item("Y", OrderStatus.Expired)], Today).IsEmpty);
     }
+
+    // ---------- Filtro por situação ----------
+
+    [Fact]
+    public void StatusFilters_HaveOneFilterForEveryStatus()
+    {
+        Assert.Equal(
+            Enum.GetValues<OrderStatus>().OrderBy(s => s),
+            IndexModel.StatusFilters.Select(f => f.Status).OrderBy(s => s));
+        Assert.Equal(IndexModel.StatusFilters.Count, IndexModel.StatusFilters.Select(f => f.Slug).Distinct().Count());
+    }
+
+    [Theory]
+    [InlineData("pendentes", OrderStatus.Pending)]
+    [InlineData("RECUSADOS", OrderStatus.Rejected)]
+    [InlineData(" prazo-vencido ", OrderStatus.Expired)]
+    public void FindFilter_FindsBySlug_IgnoringCaseAndSpaces(string slug, OrderStatus expected)
+    {
+        Assert.Equal(expected, IndexModel.FindFilter(slug)!.Status);
+    }
+
+    // Endereço vazio ou inventado mostra todos, em vez de dar erro.
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("qualquer-coisa")]
+    public void FindFilter_WithEmptyOrUnknownSlug_ShowsEverything(string? slug)
+    {
+        Assert.Null(IndexModel.FindFilter(slug));
+    }
+
+    [Fact]
+    public void CountChips_ListsOnlyTheStatusesThatHaveOrders_InTheFilterOrder_WithTheirCounts()
+    {
+        var items = new[]
+        {
+            Item("R1", OrderStatus.Rejected),
+            Item("P1", OrderStatus.Pending),
+            Item("P2", OrderStatus.Pending),
+            Item("C1", OrderStatus.Completed)
+        };
+
+        var chips = IndexModel.CountChips(items);
+
+        Assert.Equal(
+            [("Pendentes", 2), ("Concluídos", 1), ("Recusados", 1)],
+            chips.Select(c => (c.Filter.Label, c.Count)));
+    }
+
+    [Fact]
+    public void CountChips_WithNoOrders_IsEmpty()
+    {
+        Assert.Empty(IndexModel.CountChips([]));
+    }
 }
