@@ -5,7 +5,7 @@ using CakeBoss.Backend.Shared;
 namespace CakeBoss.Frontend.Site;
 
 /// <summary>
-/// Sugestões e rótulos do formulário e das páginas do pedido. As sugestões só ajudam a preencher: o cliente pode escrever outro sabor.
+/// Opções e rótulos do formulário e das páginas do pedido. Massa, recheios e cobertura são caixas de seleção: o cliente só escolhe entre estas opções.
 /// Quando existir um cardápio editável pela dona, as listas vêm dele.
 /// </summary>
 public static class FormOptions

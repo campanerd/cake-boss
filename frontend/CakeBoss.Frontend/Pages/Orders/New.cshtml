@@ -68,29 +68,57 @@
                 <fieldset class="form-card">
                     <legend>O bolo</legend>
                     <div class="row g-3">
+                        @* Só caixas de seleção: o cliente escolhe do cardápio (FormOptions), sem escrever. *@
                         <div class="col-sm-6">
                             <label asp-for="Form.Batter" class="form-label">Sabor da massa</label>
-                            <input asp-for="Form.Batter" class="form-control" list="lista-massas" maxlength="100" required />
+                            <select asp-for="Form.Batter" class="form-select" required>
+                                <option value="">Escolha a massa</option>
+                                @foreach (var option in FormOptions.Batters)
+                                {
+                                    <option value="@option">@option</option>
+                                }
+                            </select>
                         </div>
                         <div class="col-sm-6">
                             <label asp-for="Form.Frosting" class="form-label">Cobertura</label>
-                            <input asp-for="Form.Frosting" class="form-control" list="lista-coberturas" maxlength="100" required />
+                            <select asp-for="Form.Frosting" class="form-select" required>
+                                <option value="">Escolha a cobertura</option>
+                                @foreach (var option in FormOptions.Frostings)
+                                {
+                                    <option value="@option">@option</option>
+                                }
+                            </select>
                         </div>
 
                         <div class="col-12">
                             <span class="form-label d-block">Recheio <span class="form-hint">(pode combinar até 3)</span></span>
                             <div class="row g-2">
                                 <div class="col-sm-4">
-                                    <input asp-for="Form.Filling1" class="form-control" list="lista-recheios" maxlength="100"
-                                           aria-label="Recheio 1" placeholder="Recheio 1" required />
+                                    <select asp-for="Form.Filling1" class="form-select" aria-label="Recheio 1" required>
+                                        <option value="">Recheio 1</option>
+                                        @foreach (var option in FormOptions.Fillings)
+                                        {
+                                            <option value="@option">@option</option>
+                                        }
+                                    </select>
                                 </div>
                                 <div class="col-sm-4">
-                                    <input asp-for="Form.Filling2" class="form-control" list="lista-recheios" maxlength="100"
-                                           aria-label="Recheio 2 (opcional)" placeholder="Recheio 2 (opcional)" />
+                                    <select asp-for="Form.Filling2" class="form-select" aria-label="Recheio 2 (opcional)">
+                                        <option value="">Recheio 2 (opcional)</option>
+                                        @foreach (var option in FormOptions.Fillings)
+                                        {
+                                            <option value="@option">@option</option>
+                                        }
+                                    </select>
                                 </div>
                                 <div class="col-sm-4">
-                                    <input asp-for="Form.Filling3" class="form-control" list="lista-recheios" maxlength="100"
-                                           aria-label="Recheio 3 (opcional)" placeholder="Recheio 3 (opcional)" />
+                                    <select asp-for="Form.Filling3" class="form-select" aria-label="Recheio 3 (opcional)">
+                                        <option value="">Recheio 3 (opcional)</option>
+                                        @foreach (var option in FormOptions.Fillings)
+                                        {
+                                            <option value="@option">@option</option>
+                                        }
+                                    </select>
                                 </div>
                             </div>
                         </div>
@@ -192,25 +220,6 @@
                     <p class="form-hint mt-3">O pedido só vale depois que a confeiteira confirmar com você.</p>
                 </div>
             </form>
-
-            <datalist id="lista-massas">
-                @foreach (var option in FormOptions.Batters)
-                {
-                    <option value="@option"></option>
-                }
-            </datalist>
-            <datalist id="lista-recheios">
-                @foreach (var option in FormOptions.Fillings)
-                {
-                    <option value="@option"></option>
-                }
-            </datalist>
-            <datalist id="lista-coberturas">
-                @foreach (var option in FormOptions.Frostings)
-                {
-                    <option value="@option"></option>
-                }
-            </datalist>
         }
     </div>
 </section>

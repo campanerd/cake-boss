@@ -2,12 +2,14 @@ using System.Globalization;
 using CakeBoss.Backend.Features.Ordering;
 using CakeBoss.Backend.Features.Orders;
 using CakeBoss.Backend.Shared;
+using CakeBoss.Frontend.Site;
 
 namespace CakeBoss.Frontend.Pages.Orders;
 
 /// <summary>
 /// O que o formulário público envia. Não valida regra de negócio: só converte os campos para o comando do backend
-/// (o domínio recusa o que for inválido, com mensagem em português).
+/// (o domínio recusa o que for inválido, com mensagem em português). A única conferência daqui é de formulário:
+/// massa, recheios e cobertura são caixas de seleção, então um valor fora das opções só chega se alguém montar o envio à mão.
 /// </summary>
 public sealed class OrderForm
 {
@@ -50,6 +52,11 @@ public sealed class OrderForm
             .Where(f => !string.IsNullOrWhiteSpace(f))
             .ToList();
 
+        RequireOption(Batter, FormOptions.Batters, "Escolha o sabor da massa na lista.");
+        RequireOption(Frosting, FormOptions.Frostings, "Escolha a cobertura na lista.");
+        foreach (var filling in fillings)
+            RequireOption(filling, FormOptions.Fillings, "Escolha os recheios na lista.");
+
         var item = new PlaceOrderItem(Batter, fillings, Frosting, ParseWeight(), Decoration);
 
         return new PlaceOrderCommand(
@@ -73,6 +80,17 @@ public sealed class OrderForm
             NumberStyles.Number,
             CultureInfo.InvariantCulture,
             out weight);
+
+    /// <summary>
+    /// Vazio passa (quem avisa que falta é o domínio); preenchido precisa ser uma das opções da caixa de seleção.
+    /// </summary>
+    private static void RequireOption(string? value, IReadOnlyCollection<string> options, string message)
+    {
+        if (string.IsNullOrWhiteSpace(value)) return;
+
+        if (!options.Contains(value.Trim(), StringComparer.Ordinal))
+            throw new DomainException(message);
+    }
 
     private decimal ParseWeight()
     {
