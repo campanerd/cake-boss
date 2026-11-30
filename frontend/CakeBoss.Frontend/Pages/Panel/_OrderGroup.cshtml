@@ -15,7 +15,7 @@
             @foreach (var order in Model.Items)
             {
                 <li>
-                    <a class="order-card" asp-page="/Panel/Orders/Details" asp-route-id="@order.Id">
+                    <a class="order-card status-@order.Status.ToString().ToLowerInvariant()" asp-page="/Panel/Orders/Details" asp-route-id="@order.Id">
                         <span class="order-card-main">
                             <span class="order-card-name">@order.CustomerName</span>
                             <span class="order-card-when">@FormOptions.FormatDate(order.Date) <span class="nowrap">às @order.Time.ToString("HH:mm")</span></span>
