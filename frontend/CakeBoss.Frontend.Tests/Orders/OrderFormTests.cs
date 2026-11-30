@@ -2,6 +2,7 @@ using System.Globalization;
 using CakeBoss.Backend.Features.Orders;
 using CakeBoss.Backend.Shared;
 using CakeBoss.Frontend.Pages.Orders;
+using CakeBoss.Frontend.Site;
 
 namespace CakeBoss.Frontend.Tests.Orders;
 
@@ -138,6 +139,64 @@ public class OrderFormTests
 
         Assert.Equal("", command.CustomerName);
         Assert.Null(Assert.Single(command.Items).Batter);
+    }
+
+    // Massa, recheios e cobertura são caixas de seleção: valor fora da lista só chega montando o envio à mão.
+    [Fact]
+    public void ToCommand_WithABatterOutsideTheList_Throws()
+    {
+        var form = ValidForm();
+        form.Batter = "Massa inventada";
+
+        var exception = Assert.Throws<DomainException>(form.ToCommand);
+
+        Assert.Equal("Escolha o sabor da massa na lista.", exception.Message);
+    }
+
+    [Fact]
+    public void ToCommand_WithAFrostingOutsideTheList_Throws()
+    {
+        var form = ValidForm();
+        form.Frosting = "Glacê de outro lugar";
+
+        var exception = Assert.Throws<DomainException>(form.ToCommand);
+
+        Assert.Equal("Escolha a cobertura na lista.", exception.Message);
+    }
+
+    [Theory]
+    [InlineData("Recheio inventado", null, null)]
+    [InlineData("Brigadeiro", "Recheio inventado", null)]
+    [InlineData("Brigadeiro", null, "Recheio inventado")]
+    public void ToCommand_WithAFillingOutsideTheList_Throws(string filling1, string? filling2, string? filling3)
+    {
+        var form = ValidForm();
+        form.Filling1 = filling1;
+        form.Filling2 = filling2;
+        form.Filling3 = filling3;
+
+        var exception = Assert.Throws<DomainException>(form.ToCommand);
+
+        Assert.Equal("Escolha os recheios na lista.", exception.Message);
+    }
+
+    [Fact]
+    public void ToCommand_AcceptsEveryOptionOfTheLists()
+    {
+        foreach (var batter in FormOptions.Batters)
+            foreach (var frosting in FormOptions.Frostings)
+            {
+                var form = ValidForm();
+                form.Batter = batter;
+                form.Frosting = frosting;
+                form.Filling1 = FormOptions.Fillings[0];
+                form.Filling2 = FormOptions.Fillings[^1];
+
+                var item = Assert.Single(form.ToCommand().Items);
+
+                Assert.Equal(batter, item.Batter);
+                Assert.Equal(frosting, item.Frosting);
+            }
     }
 
     [Fact]
